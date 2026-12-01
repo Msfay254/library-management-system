@@ -250,3 +250,35 @@ Each link opens the raw source of the file on the `main` branch.
 | `api/src/main.ts` | [view](https://raw.githubusercontent.com/Msfay254/library-management-system/main/api/src/main.ts) |
 | `docs/postman_collection.json` | [view](https://raw.githubusercontent.com/Msfay254/library-management-system/main/docs/postman_collection.json) |
 
+
+## Library Catalog (React client)
+
+The patron-facing catalog lives in `client/` (React + Vite + React Router).
+
+### Run it
+
+1. Start the API: `cd api && npm run start:dev` (listens on port 3000).
+2. In another terminal: `cd client && npm install && npm run dev`, then open http://localhost:5173.
+
+`client/.env` sets `VITE_API_URL`, the address of the NestJS API (default `http://localhost:3000`).
+It is a public address, so no secrets belong in it, because Vite copies `VITE_` variables into the browser code.
+
+### Features
+
+- Responsive grid of book cards (`BookGrid`, `BookCard`)
+- Book detail page at `/books/:id`
+- Genre filter, debounced live search by title or author, and a sort control (title or author)
+- Skeleton loading cards, plus clear error (with a retry button) and empty states
+
+### Files
+
+| File | Purpose |
+|---|---|
+| `client/src/main.jsx` | Wraps `<App />` in `<BrowserRouter>` |
+| `client/src/App.jsx` | Routes for `/` and `/books/:id` |
+| `client/src/pages/HomePage.jsx` | Holds the filter state; renders `SearchBar`, `GenreFilter`, and `BookGrid` |
+| `client/src/pages/BookDetail.jsx` | Reads the id with `useParams()` and fetches `GET /books/:id` |
+| `client/src/components/BookGrid.jsx` | Fetches `GET /books` with `genreId` and `search`; loading, error, and empty states |
+| `client/src/components/BookCard.jsx` | One book; rendered with `key={book.id}` |
+| `client/src/components/SearchBar.jsx` | Debounces input with `setTimeout` and cleanup |
+| `client/.env` | `VITE_API_URL` |
