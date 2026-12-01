@@ -1,0 +1,5 @@
+node_modules
+dist
+*.local
+# Generated lockfile, not tracked in this repository
+package-lock.json
