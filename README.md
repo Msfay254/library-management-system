@@ -276,7 +276,7 @@ It is a public address, so no secrets belong in it, because Vite copies `VITE_` 
 |---|---|
 | `client/src/main.jsx` | Wraps `<App />` in `<BrowserRouter>` |
 | `client/src/App.jsx` | Routes for `/` and `/books/:id` |
-| `client/src/pages/HomePage.jsx` | Holds the filter state; renders `SearchBar`, `GenreFilter`, and `BookGrid` |
+| `client/src/pages/HomePage.jsx` | Holds the filter state; renders `SearchBar`, `GenreFilter` (defined in the same file, filled from `GET /genres`), and `BookGrid` |
 | `client/src/pages/BookDetail.jsx` | Reads the id with `useParams()` and fetches `GET /books/:id` |
 | `client/src/components/BookGrid.jsx` | Fetches `GET /books` with `genreId` and `search`; loading, error, and empty states |
 | `client/src/components/BookCard.jsx` | One book; rendered with `key={book.id}` |
