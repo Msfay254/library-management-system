@@ -1,8 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import BookCard from './BookCard.jsx';
-import BookCardSkeleton from './BookCardSkeleton.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL;
+
+// A grey placeholder shaped like a BookCard, shown while books are loading
+function SkeletonCard() {
+  return (
+    <article className="card" aria-hidden="true">
+      <div className="cover skeleton" />
+      <div className="card-body">
+        <div className="line skeleton" style={{ width: '80%' }} />
+        <div className="line skeleton" style={{ width: '55%' }} />
+        <div className="line skeleton" style={{ width: '35%' }} />
+      </div>
+    </article>
+  );
+}
 
 function describeError(error) {
   // fetch() throws a TypeError when the server cannot be reached at all
@@ -59,7 +72,7 @@ export default function BookGrid({ genreId, search, sort }) {
         <p className="sr-only">Loading books…</p>
         <div className="grid">
           {Array.from({ length: 8 }, (_, index) => (
-            <BookCardSkeleton key={index} />
+            <SkeletonCard key={index} />
           ))}
         </div>
       </div>
