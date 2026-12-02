@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -11,6 +12,7 @@ function describeError(error) {
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { hasBook, addBook, removeBook } = useReadingList();
   const [book, setBook] = useState(null);
   const [status, setStatus] = useState('loading'); // 'loading' | 'error' | 'notfound' | 'success'
   const [errorMessage, setErrorMessage] = useState('');
@@ -77,6 +79,8 @@ export default function BookDetail() {
     );
   }
 
+  const inList = hasBook(book.id);
+
   return (
     <article>
       <Link to="/" className="back">
@@ -105,6 +109,13 @@ export default function BookDetail() {
             <dt>Added</dt>
             <dd>{new Date(book.createdAt).toLocaleDateString()}</dd>
           </dl>
+          <button
+            type="button"
+            className={inList ? 'btn secondary' : 'btn'}
+            onClick={() => (inList ? removeBook(book.id) : addBook(book))}
+          >
+            {inList ? 'Remove from reading list' : 'Add to reading list'}
+          </button>
         </div>
       </div>
     </article>
