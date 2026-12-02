@@ -282,3 +282,15 @@ It is a public address, so no secrets belong in it, because Vite copies `VITE_` 
 | `client/src/components/BookCard.jsx` | One book; rendered with `key={book.id}` |
 | `client/src/components/SearchBar.jsx` | Debounces input with `setTimeout` and cleanup |
 | `client/.env` | `VITE_API_URL` |
+
+## Reading list, auth flow and space booking (client)
+
+| Feature | Where | How it works |
+|---|---|---|
+| Reading list | `client/src/context/ReadingListContext.jsx` | A reducer handles `ADD_BOOK`, `REMOVE_BOOK` and `CLEAR_LIST`; the list is saved to and restored from `localStorage` |
+| Navbar | `client/src/components/Navbar.jsx` | Shows the reading list count, a panel to remove books or clear the list, and login or logout links |
+| Login and register | `client/src/pages/LoginPage.jsx`, `RegisterPage.jsx` | Controlled forms that post to `/auth/login` and `/auth/register` and store the returned JWT under the `token` key in `localStorage` |
+| Protected route | `client/src/components/ProtectedRoute.jsx` | Redirects to `/login` when no token is stored; `/book-space` uses it |
+| Space booking form | `client/src/pages/SpaceBookingPage.jsx` | A controlled form with a space dropdown and date, start time and end time inputs; it validates the request but the booking service is not connected yet |
+
+Stretch: a guest's reading list is saved as `readingList:guest`. On login it is merged into the account's own list (`readingList:<user id>`), and logging out switches back to the guest list.
