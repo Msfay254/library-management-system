@@ -294,3 +294,24 @@ It is a public address, so no secrets belong in it, because Vite copies `VITE_` 
 | Space booking form | `client/src/pages/SpaceBookingPage.jsx` | A controlled form with a space dropdown and date, start time and end time inputs; it validates the request but the booking service is not connected yet |
 
 Stretch: a guest's reading list is saved as `readingList:guest`. On login it is merged into the account's own list (`readingList:<user id>`), and logging out switches back to the guest list.
+
+## Borrow tracking, space booking and admin routes (API)
+
+| Method | Route | Access | Description |
+|---|---|---|---|
+| POST | `/borrow-requests` | Logged in | Request to borrow a book: `{ "bookId": 1 }`. One open request per patron and book. |
+| GET | `/borrow-requests/mine` | Logged in | The caller's own requests |
+| GET | `/borrow-requests?status=PENDING` | LIBRARIAN | All requests, optionally filtered by status |
+| PATCH | `/borrow-requests/:id` | LIBRARIAN | `{ "status": "APPROVED" \| "REJECTED" \| "RETURNED" }`. A late return sets `fineAmount`. |
+| GET | `/bookings/spaces` | Public | The spaces that can be booked |
+| POST | `/bookings` | Logged in | `{ "spaceId", "startTime", "endTime" }` (ISO date-times). Overlapping bookings get `409`. |
+| GET | `/bookings/mine` | Logged in | The caller's own bookings |
+| GET | `/bookings?spaceId=1` | LIBRARIAN | All bookings, optionally for one space |
+
+**Borrow flow:** `PENDING` to `APPROVED` or `REJECTED`, and `APPROVED` to `RETURNED`. Approving starts a 14-day loan and takes one copy off the shelf. Returning puts it back and calculates the fine. A librarian may send an optional `dueDate` when approving, and `returnedAt` when returning, to record loans that started or ended on other dates.
+
+**Fine rule:** `calculateFine(dueDate, returnDate, ratePerDay)` in `api/src/borrow-requests/fine-calculator.ts` returns 0 for an on-time return. For a late return it charges `ratePerDay` for every started day after the due date, rounded to cents. The rate comes from `FINE_RATE_PER_DAY` (default `0.50`).
+
+**Booking conflicts:** before saving a booking, the service runs a Prisma `findFirst` for a confirmed booking of the same space that starts before the new one ends and ends after the new one starts. Back-to-back bookings are allowed.
+
+**Tests:** `cd api && npm test` runs the unit tests in `fine-calculator.spec.ts`. They use `describe`, `it` and `expect`, which this project runs with Vitest.
