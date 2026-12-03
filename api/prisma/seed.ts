@@ -5,6 +5,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   // Clear old catalog data (children first, then parents) so the seed can be re-run safely
+  await prisma.borrowRequest.deleteMany();
   await prisma.review.deleteMany();
   await prisma.book.deleteMany();
   await prisma.genre.deleteMany();
@@ -56,6 +57,22 @@ async function main() {
         availableCopies: 3,
         genreId: genre.id,
       },
+    });
+  }
+
+  // Bookable spaces (upsert by name, so re-running never duplicates them)
+  const spaces = [
+    { name: "Study Room A", capacity: 4, description: "Small room with a whiteboard" },
+    { name: "Study Room B", capacity: 6, description: "Room for small groups" },
+    { name: "Quiet Reading Room", capacity: 20, description: "Silent individual study" },
+    { name: "Computer Lab", capacity: 12, description: "Desktop computers and a printer" },
+    { name: "Group Discussion Room", capacity: 10, description: "Large table and a screen" },
+  ];
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: { capacity: space.capacity, description: space.description },
+      create: space,
     });
   }
 
